@@ -20,25 +20,13 @@ import ExampleOutput from "./ExampleOutput"
 import RenameGeneralErrorModal from "./RenameGeneralErrorModal"
 import RenameErrorFileListModal from "./RenameErrorFileListModal"
 import RenameHistoryModal from "./RenameHistoryModal"
-import ExternalLink from "../../common/ExternalLink"
 import { renameImages } from "../../../lib/api"
-import { useAppStore } from "../../../store/useAppStore"
 import { useCustomTextStore } from "../../../store/main/useCustomTextStore"
 import { useDateOptionsStore } from "../../../store/main/useDateOptionsStore"
 import { useTimeOptionsStore } from "../../../store/main/useTimeOptionsStore"
-import { FeedbackState, useFeedbackStore } from "../../../store/main/useFeedbackStore"
-import { APIErrorType, LicenseType } from "../../../utils/enums"
-import { WebsiteLinks } from "../../../utils/constants"
+import { APIErrorType } from "../../../utils/enums"
 import SVGUpload from "../../../assets/icons/Upload.svg?react"
-import SVGStar from "../../../assets/icons/Star.svg?react"
 import SVGArrowClock from "../../../assets/icons/ArrowClock.svg?react"
-
-function isLicenseOlderThan30Days(createdAt: string | null): boolean {
-  if (!createdAt) return false
-  const diffMs = Date.now() - new Date(createdAt).getTime()
-  console.log(new Date(createdAt), diffMs, 30 * 24 * 60 * 60 * 1000)
-  return diffMs > 30 * 24 * 60 * 60 * 1000
-}
 
 export default function RenameForm() {
   // Hooks
@@ -59,14 +47,6 @@ export default function RenameForm() {
   const { isAddTime, hoursFormat, minutesFormat, secondsFormat, timeSeparator } = useTimeOptionsStore()
   const { isAddCustomText, customText, isValid: isCustomTextValid } = useCustomTextStore()
   const [isLoading, setIsLoading] = useState(false)
-  const {
-    licenseType,
-    licenseCreatedAt,
-    freeTrialRemaining,
-    setFreeTrialRemaining,
-    reset: resetAppStore
-  } = useAppStore()
-  const { hasShownThisSession, markShownThisSession, openPopup, feedbackState } = useFeedbackStore()
 
   useEffect(() => {
     if (isLastFileRemoved) {
@@ -81,10 +61,6 @@ export default function RenameForm() {
   const isFileInputEmpty = !Boolean(fileInput.imageFiles)
   const renameBtnDisabled = !fileInput.imageFiles || !isCustomTextValid || isLoading
   const renameText = isLoading ? "Renaming..." : "Rename"
-  let remainingTextStyle = "text-inherhit"
-  if (freeTrialRemaining <= 10) {
-    remainingTextStyle = "text-red-500 font-bold"
-  }
   let dropZone = <EmptyDropZone isDisabled={isLoading} />
   if (fileInput.imageFiles) {
     dropZone = (
@@ -126,9 +102,6 @@ export default function RenameForm() {
   // Event handlers
   function handleGeneralErrorModalClose() {
     resetGeneralError()
-    if (licenseType === LicenseType.demo && freeTrialRemaining <= 0) {
-      resetAppStore()
-    }
   }
 
   function handleBrowse() {
@@ -176,20 +149,9 @@ export default function RenameForm() {
     }
 
     if (updatedImageFiles.length > 0) {
-      if (licenseType === LicenseType.demo && updatedImageFiles.length > freeTrialRemaining) {
-        let slicedUpdatedImageFiles = new DataTransfer()
-        for (let i = 0; i < freeTrialRemaining; i++) {
-          slicedUpdatedImageFiles.items.add(updatedImageFiles[i])
-        }
-
-        setFileInput({ ...fileInput, imageFiles: slicedUpdatedImageFiles.files })
-        // update files on element
-        fileInputElem.files = slicedUpdatedImageFiles.files
-      } else {
-        setFileInput({ ...fileInput, imageFiles: updatedImageFiles })
-        // update files on element
-        fileInputElem.files = updatedImageFiles
-      }
+      setFileInput({ ...fileInput, imageFiles: updatedImageFiles })
+      // update files on element
+      fileInputElem.files = updatedImageFiles
     } else {
       setFileInput({ ...fileInput, imageFiles: null })
     }
@@ -283,17 +245,6 @@ export default function RenameForm() {
           if (successAll) {
             setTimeout(() => resetRenameResult(), 5000)
           }
-
-          if (
-            licenseType === LicenseType.full &&
-            isLicenseOlderThan30Days(licenseCreatedAt) &&
-            !hasShownThisSession &&
-            feedbackState !== FeedbackState.submitted &&
-            feedbackState !== FeedbackState.doNotShow
-          ) {
-            markShownThisSession()
-            setTimeout(() => openPopup(), 1000)
-          }
         }
 
         setFileInput({
@@ -301,21 +252,13 @@ export default function RenameForm() {
           imageFiles: null
         })
         fileInput.ref.current && (fileInput.ref.current.value = "")
-
-        if (licenseType === LicenseType.demo) {
-          setFreeTrialRemaining(freeTrialRemaining - filePaths.length) // TODO: Replace this with data from backend API
-        }
       }
     )
   }
 
   return (
     <>
-      <RenameGeneralErrorModal
-        isOpen={generalError !== null}
-        close={handleGeneralErrorModalClose}
-        errorType={generalError as APIErrorType}
-      />
+      <RenameGeneralErrorModal isOpen={generalError !== null} close={handleGeneralErrorModalClose} />
       <RenameErrorFileListModal
         isOpen={isFailedListModalOpen}
         close={() => setIsFailedListModalOpen(false)}
@@ -330,33 +273,15 @@ export default function RenameForm() {
         <div>
           <h1 className="text-xl font-semibold text-neutral-800">Rename Photos and Videos</h1>
           <p className="mt-1 text-sm text-neutral-700">You can add photos and videos in common formats</p>
-          {licenseType === LicenseType.demo && (
-            <div className={`mt-[0.75rem] flex items-center text-xs font-medium text-neutral-400`}>
-              <p>
-                <span className={`${remainingTextStyle}`}>{freeTrialRemaining}</span>{" "}
-                {freeTrialRemaining === 1 ? "file" : "files"} remaining
-              </p>
-              <p className="mx-1">•</p>
-              <ExternalLink
-                className="flex items-center font-medium text-amber-500 hover:text-amber-400"
-                href={WebsiteLinks.checkout}
-                color="silent">
-                <p className="">Unlock unlimited files</p>
-                <SVGStar className="ml-1 w-3" />
-              </ExternalLink>
-            </div>
-          )}
-          {licenseType === LicenseType.full && (
-            <div
-              className={`mt-[0.75rem] flex w-full items-center justify-end text-xs font-medium text-neutral-400`}>
-              <button
-                className="flex w-fit items-center hover:cursor-pointer hover:underline"
-                onClick={() => setIsRenameHistoryModalOpen(true)}>
-                <p className="">History</p>
-                <SVGArrowClock className="ml-1 w-3.5" />
-              </button>
-            </div>
-          )}
+          <div
+            className={`mt-[0.75rem] flex w-full items-center justify-end text-xs font-medium text-neutral-400`}>
+            <button
+              className="flex w-fit items-center hover:cursor-pointer hover:underline"
+              onClick={() => setIsRenameHistoryModalOpen(true)}>
+              <p className="">History</p>
+              <SVGArrowClock className="ml-1 w-3.5" />
+            </button>
+          </div>
         </div>
         {/* Form */}
         <div className="mt-1 w-[35rem]">
