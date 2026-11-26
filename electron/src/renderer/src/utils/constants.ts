@@ -11,7 +11,6 @@ export class Server {
 
 export class WebsiteLinks {
     static home = "https://exifoo.andrin.software"
-    static eula = `${this.home}/eula`
     static releaseNotes = `${this.home}/release-notes`
 }
 

@@ -175,9 +175,6 @@ export default function AboutModal({ isOpen, close }: AboutModalPropsType) {
             <ExternalLink href={WebsiteLinks.releaseNotes} className="text-xxs" displayIcon>
               Release Notes
             </ExternalLink>
-            <ExternalLink href={WebsiteLinks.eula} className="text-xxs" displayIcon>
-              License Agreement
-            </ExternalLink>
           </div>
         </div>
         {/* Update Status */}
