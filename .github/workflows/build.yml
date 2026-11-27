@@ -84,6 +84,14 @@ jobs:
           mkdir -p ~/private_keys/
           echo "${{ secrets.MAC_API_KEY }}" > ~/private_keys/AuthKey_${{ secrets.MAC_API_KEY_ID }}.p8
 
+      - name: Prevent hdiutil "Resource busy" on DMG detach
+        # Spotlight indexing and XProtect scanning keep the mounted DMG busy,
+        # which makes `hdiutil detach` fail (electron-builder#4606)
+        run: |
+          sudo mdutil -a -i off || true
+          sudo pkill -9 XProtect >/dev/null 2>&1 || true
+          while pgrep XProtect; do sleep 3; done
+
       - name: Build/release Electron app
         uses: codeofandrin/action-electron-builder@master
         with:
