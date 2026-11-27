@@ -6,11 +6,10 @@ LICENSE file in the root directory of this source tree.
 """
 
 import logging
-from typing import Optional, Dict, TypedDict, Union, Any
+from typing import Optional, Dict, TypedDict
 
 import fastapi
 from fastapi.responses import JSONResponse
-from requests import Response
 
 from .enums import APIErrorType
 
@@ -35,29 +34,6 @@ class APIException(fastapi.HTTPException):
     ):
         d = {"code": error_code.value, "msg": msg, "detail": detail}
         super().__init__(status_code=status_code, detail=d, headers=headers)
-
-
-class HTTPException(Exception):
-    def __init__(self, response: Response, data: Optional[Union[str, Dict[str, Any]]]):
-        self.response: Response = response
-        self.data: Optional[Union[str, Dict[str, Any]]] = data
-
-        self.status: int = self.response.status_code
-        self.reason: Optional[str] = self.response.reason
-        self.message: str
-
-        if isinstance(data, dict):
-            self.message = data["error"]
-        else:
-            self.message = data or ""
-
-        reason = f" {self.reason}" if self.reason is not None else ""
-        msg = f"{self.status}{reason}: {self.message}"
-        super().__init__(msg)
-
-
-class HTTPNotFound(HTTPException):
-    pass
 
 
 class FileBadCharacter(Exception):

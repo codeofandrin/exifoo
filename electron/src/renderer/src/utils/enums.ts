@@ -12,19 +12,10 @@ export enum APIErrorType {
     invalidFileType = 1,
     noExifData = 2,
     invalidOption = 3,
-    noAccess = 4,
     notFound = 5,
     alreadyExists = 6,
     noPermission = 7,
-    badChar = 8,
-    // license
-    licenseUsed = 100,
-    licenseInvalid = 101,
-    licenseNotFound = 102,
-    // free trial
-    freeTrialExpired = 200,
-    freeTrialFilesExceeded = 201,
-    freeTrialNotFound = 201
+    badChar = 8
 }
 
 export enum UpdateStatusType {
@@ -37,11 +28,5 @@ export enum UpdateStatusType {
 
 export enum AppStatusType {
     start,
-    getStarted,
     main
-}
-
-export enum LicenseType {
-    demo,
-    full
 }

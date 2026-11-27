@@ -91,9 +91,6 @@ For the production build workflow, add following variables to the repository sec
 - `MAC_CERTS`
 - `MAC_CERTS_PASSWORD`
 - `SENTRY_AUTH_TOKEN`
-- `STORAGE_KEY`
-- `SUPABASE_KEY` (not used anymore, therefore can be empty)
-- `SUPABASE_URL` (not used anymore, therefore can be empty)
 
 Make sure to configure these files before running the app in development or production.
 
@@ -146,14 +143,19 @@ export default defineConfig({
 ## Project Structure
 
 ```
-backend/      # Python backend (EXIF processing and file renaming, License Management)
+backend/      # Python backend (EXIF processing and file renaming)
 electron/     # Electron frontend (Vite, React, TailwindCSS)
 ```
 
-### License Management
+### License Management (REMOVED)
 
-exifoo uses a license management system to enable free trials and full access. 
-When starting the app, the license flow checks for a free trial or a valid license key.
+> [!NOTE]
+> The license management system no longer exists. Since exifoo is free to use and open source,
+> there is only the full version, without a license key, free trial or machine ID validation.
+> The last version that includes the license system (Lemon Squeezy, free trial, machine ID validation) is still available via the
+> [`archive/licensing`](https://github.com/codeofandrin/exifoo/tree/archive/licensing) tag.
+
+exifoo used a license management system to enable free trials and full access.
 
 ###### Check it out on miro: https://miro.com/app/board/uXjVL9ViQRc=/
 <a href="https://miro.com/app/board/uXjVL9ViQRc=/" target="_blank" ><img src="License_Management_FlowDiagram.jpg" width="500px"></a>

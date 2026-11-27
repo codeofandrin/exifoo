@@ -11,8 +11,6 @@ import datetime
 import json
 from typing import List, Dict
 
-import machineid
-
 from .constants import Path
 
 
@@ -33,14 +31,6 @@ def setup_logging():
                 )
             )
             logger.addHandler(handler)
-
-
-def get_machine_id():
-    return machineid.id()
-
-
-def get_short_key(key: str) -> str:
-    return f"XXXX-{key[-12:]}"
 
 
 def log_rename(files: List[Dict[str, str]]) -> None:
