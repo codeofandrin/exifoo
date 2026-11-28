@@ -1,6 +1,7 @@
-fastapi
-uvicorn
-pillow
-pillow-heif
-pyinstaller
-sentry-sdk[fastapi]
+fastapi==0.115.6
+uvicorn==0.34.0
+pillow==11.1.0
+pillow-heif==1.1.0
+pyinstaller==6.11.1
+pyinstaller-hooks-contrib==2024.11
+sentry-sdk[fastapi]==2.19.2
